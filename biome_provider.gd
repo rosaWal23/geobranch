@@ -1,4 +1,4 @@
-extends Node
+extends RefCounted
 
 const perlin = preload("res://perlin.gd")
 
@@ -39,7 +39,7 @@ func load_biome(config: ConfigFile):
 						var block = config.get_value(section,"block")
 						for i in range(config.get_value(section,"thickness")):
 							bottom_layers.append(block)
-		init_providers()
+	init_providers()
 
 func init_providers():
 	var rng = RandomNumberGenerator.new()
@@ -63,5 +63,5 @@ func make_slice(height):
 	for i in range(len(bottom_layers)):
 		slice[i] = bottom_layers[i]
 	for i in range(len(top_layers)):
-		slice[-i] = top_layers[i]
+		slice[-1-i] = top_layers[i]
 	return slice

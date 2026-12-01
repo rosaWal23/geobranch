@@ -1,4 +1,4 @@
-extends Node
+extends RefCounted
 
 var seed_perlin = "Test"
 var scale_perlin: float = 1
@@ -18,7 +18,7 @@ func fade(x: float):
 
 func get_vector(x: int,y: int):
 	var rng = RandomNumberGenerator.new()
-	rng.seed= hash(seed_perlin)^hash((str(x)+str(y)).sha1_text())
+	rng.seed= hash(seed_perlin)^hash((str(x)+","+str(y)).sha1_text())
 	var vector_angle = rng.randf_range(0,TAU)
 	var v_result = Vector2(cos(vector_angle),sin(vector_angle))
 	return v_result
