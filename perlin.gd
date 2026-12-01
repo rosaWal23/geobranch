@@ -5,6 +5,8 @@ var scale_perlin: float = 1
 var min_y: int = -1
 var y_range: int = 2
 
+
+
 func fade(x: float): 
 	#0 for values below 0
 	#1 for values above 1
