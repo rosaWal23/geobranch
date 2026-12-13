@@ -12,7 +12,7 @@ var continentalness = perlin.new()
 var erosion = perlin.new()
 var generated_chunks: Dictionary = {}
 var chunk_queue: Array = []
-
+var seed: int = 03345794320
 var current_biome: String = ""
 var current_noise: Vector3
 
@@ -20,12 +20,14 @@ var current_noise: Vector3
 func generate_chunk(chunk_x: int,chunk_z: int):
 	var offset_x = chunk_x * chunksize
 	var offset_z = chunk_z * chunksize
+	var heights: Dictionary[Vector2i,int] = {}
 	for x in range(offset_x,offset_x+chunksize,1):
 		for z in range(offset_z,offset_z+chunksize,1):
 			var data = get_biome(Vector3(temperature.get_value(x,z),continentalness.get_value(x,z),erosion.get_value(x,z)))
 			var height = 0
 			for key in data["noise"]:
 				height += biome_providers[key].get_height(x,z) * data["noise"][key]
+				heights[Vector2i(x,z)] = height
 			var slice =  biome_providers[data["biome"]].make_slice(height)
 			for y in slice.size():
 				grid_map.set_cell_item(Vector3i(x,y,z),slice[y])
@@ -33,29 +35,31 @@ func generate_chunk(chunk_x: int,chunk_z: int):
 	var z = offset_z + 0.5*chunksize
 	var vegetation = biome_providers[get_biome(Vector3(temperature.get_value(x,z),continentalness.get_value(x,z),erosion.get_value(x,z)))["biome"]].get_vegetation_chunk(chunk_x,chunk_z,chunksize)
 	for key in vegetation:
-		grid_map.set_cell_item(key,vegetation[key])
+		grid_map.set_cell_item(Vector3i(key.x,heights.get(key,-100),key.y),vegetation[key])
 
 
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	seed = hash(Time.get_unix_time_from_system())
 	var config = ConfigFile.new()
 	config.load("res://pack_default/Biome/meta.cfg")
 	for section in config.get_sections():
 		var config_biome = ConfigFile.new()
 		biome_providers.append(BiomeProvider.new())
 		config_biome.load("res://pack_default/Biome/%s.cfg" % section)
+		biome_providers[-1].main_seed = str(hash(section) ^ hash(seed))
 		biome_providers[-1].load_biome(config_biome)
 		biome_ranges.append([config.get_value(section,"Temperature"),config.get_value(section,"Continentalness"),config.get_value(section,"Erosion")])
 
 
-	temperature.seed_perlin = "hungergames"
+	temperature.seed_perlin = str(hash("socke") ^ hash(seed))
 	temperature.scale_perlin = 700
 	
-	continentalness.seed_perlin = "sunrise_on_the_reaping"
+	continentalness.seed_perlin = str(hash("section") ^ hash(seed))
 	continentalness.scale_perlin = 700
 	
-	erosion.seed_perlin = "balade_of_songbirds_and_snakes"
+	erosion.seed_perlin = str(hash("schuh") ^ hash(seed))
 	erosion.scale_perlin = 700
 	
 	grid_map.cell_octant_size = 32

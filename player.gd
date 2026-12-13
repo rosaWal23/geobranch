@@ -2,10 +2,12 @@ extends Node3D
 @export var speed: float = 40.0
 @export var mouse_sensitivity: float = .01
 var caught: bool = true
+var debug: bool = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	DirAccess.make_dir_absolute("user://screenshot")
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -30,6 +32,10 @@ func _process(delta: float) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		else:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if Input.is_action_just_pressed("Debug"):
+		debug = !debug
+	if Input.is_action_just_pressed("Screenshot"):
+		get_viewport().get_texture().get_image().save_png("user://screenshot/%s-%s.png" % [Time.get_datetime_string_from_system(),round((Time.get_unix_time_from_system()-floor(Time.get_unix_time_from_system()))*100)])
 	
 	direction = direction.normalized()
 	position += direction*speed*delta

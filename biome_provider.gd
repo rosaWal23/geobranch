@@ -84,7 +84,7 @@ func get_vegetation_chunk(chunk_x: int,chunk_z: int,chunksize: int):
 	var rng = RandomNumberGenerator.new()
 	rng.seed = hash(main_seed+str(chunk_x)+":"+str(chunk_z))
 	var features = {}
-	var blocks: Dictionary[Vector3i,int] = {}
+	var blocks: Dictionary[Vector2i,int] = {}
 	for placer in feature_placers:
 		match placer["type"]:
 			"grid":
@@ -100,6 +100,6 @@ func get_vegetation_chunk(chunk_x: int,chunk_z: int,chunksize: int):
 	for key in features:
 		match feature_set[features[key]]["type"]:
 			"simple_block":
-				blocks[Vector3i(chunk_x*chunksize+key.x,get_height(chunk_x*chunksize+key.x,chunk_z*chunksize+key.y),chunk_z*chunksize+key.y)] = feature_set[features[key]]["block"]
+				blocks[Vector2i(chunk_x*chunksize+key.x,chunk_z*chunksize+key.y)] = feature_set[features[key]]["block"]
 	return blocks
 		
