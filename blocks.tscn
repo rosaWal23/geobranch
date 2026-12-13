@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://8yv7dj0t4a11"]
 
+[ext_resource type="ArrayMesh" uid="uid://c5eijrwgbxyo8" path="res://Tree.obj" id="1_hch05"]
+
 [sub_resource type="BoxMesh" id="BoxMesh_plrnn"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u0bln"]
@@ -28,3 +30,7 @@ surface_material_override/0 = SubResource("StandardMaterial3D_r76ts")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.562279, 0, 0)
 mesh = SubResource("BoxMesh_4jq5w")
 surface_material_override/0 = SubResource("StandardMaterial3D_6rtiw")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=652493661]
+transform = Transform3D(8, 0, 0, 0, 8, 0, 0, 0, 8, -1.3872439, 0, 0)
+mesh = ExtResource("1_hch05")

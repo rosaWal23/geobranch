@@ -1,5 +1,5 @@
 extends RichTextLabel
-
+@onready var generator: Node = $"../../../GridMap/Generator"
 var fps_history: Array = []
 var time_history: Array = []
 var window = 5
@@ -19,4 +19,4 @@ func _process(delta: float) -> void:
 		time_history.pop_front()
 	var min_fps = fps_history.min()
 	var max_fps = fps_history.max()
-	text = "FPS: %d\n5s Low: %d\n 5s High %d" % [fps,min_fps,max_fps]
+	text = "FPS: %d\n5s Low: %d\n 5s High %d\n" % [fps,min_fps,max_fps] + generator.current_biome + "\n" + str(generator.current_noise)

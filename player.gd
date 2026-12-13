@@ -1,6 +1,7 @@
 extends Node3D
 @export var speed: float = 40.0
 @export var mouse_sensitivity: float = .01
+var caught: bool = true
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -23,11 +24,18 @@ func _process(delta: float) -> void:
 		direction += Vector3(0,1,0)
 	if Input.is_action_pressed("Downward"):
 		direction += Vector3(0,-1,0)
+	if Input.is_action_just_pressed("ESC"):
+		caught = !caught
+		if caught:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	
 	direction = direction.normalized()
 	position += direction*speed*delta
-	
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		rotate_y(-event.relative.x*mouse_sensitivity)
-		global_rotation.x = clamp(rotation.x-event.relative.y*mouse_sensitivity,deg_to_rad(-89),deg_to_rad(89))
+		if caught:
+			rotate_y(-event.relative.x*mouse_sensitivity)
+			global_rotation.x = clamp(rotation.x-event.relative.y*mouse_sensitivity,deg_to_rad(-89),deg_to_rad(89))

@@ -1,6 +1,5 @@
 extends Node
 @onready var grid_map: GridMap = $".."
-
 @onready var player: Node3D = $"../../Player"
 const perlin = preload("res://perlin.gd")
 const BiomeProvider = preload("res://biome_provider.gd")
@@ -13,6 +12,9 @@ var continentalness = perlin.new()
 var erosion = perlin.new()
 var generated_chunks: Dictionary = {}
 var chunk_queue: Array = []
+
+var current_biome: String = ""
+var current_noise: Vector3
 
 
 func generate_chunk(chunk_x: int,chunk_z: int):
@@ -27,6 +29,11 @@ func generate_chunk(chunk_x: int,chunk_z: int):
 			var slice =  biome_providers[data["biome"]].make_slice(height)
 			for y in slice.size():
 				grid_map.set_cell_item(Vector3i(x,y,z),slice[y])
+	var x = offset_x + 0.5*chunksize
+	var z = offset_z + 0.5*chunksize
+	var vegetation = biome_providers[get_biome(Vector3(temperature.get_value(x,z),continentalness.get_value(x,z),erosion.get_value(x,z)))["biome"]].get_vegetation_chunk(chunk_x,chunk_z,chunksize)
+	for key in vegetation:
+		grid_map.set_cell_item(key,vegetation[key])
 
 
 
@@ -68,12 +75,14 @@ func get_biome(noise_value: Vector3 = Vector3(0,0,0)):
 		if distance < min_distance:
 			min_distance = distance
 			closest_biome = i
+	if is_zero_approx(min_distance):
+		return {"biome": closest_biome, "noise": {closest_biome: 1.0}}
 	var threshhold = min_distance * 1.2
 	var gap = threshhold-min_distance
 	var interpolate_biomes = {}
 	var running_sum = 0.0
 	for i in biome_providers.size():
-		if distances[i] < threshhold:
+		if distances[i] <= threshhold:
 			interpolate_biomes[i] = gap-(distances[i]-min_distance)
 			running_sum += gap-(distances[i]-min_distance)
 	var running_sum_new = 0.0
@@ -89,6 +98,8 @@ func get_biome(noise_value: Vector3 = Vector3(0,0,0)):
 func _process(delta: float) -> void:
 	var player_chunk_x: int = floor(player.position.x/chunksize)
 	var player_chunk_z: int = floor(player.position.z/chunksize)
+	current_noise = Vector3(temperature.get_value(player.position.x,player.position.z),continentalness.get_value(player.position.x,player.position.z),erosion.get_value(player.position.x,player.position.z))
+	current_biome = str(get_biome(current_noise))
 	for chunk_x in range(player_chunk_x-render_distance,player_chunk_x+render_distance,1):
 		for chunk_z in range(player_chunk_z-render_distance, player_chunk_z+render_distance,1):
 			if not generated_chunks.has(Vector2i(chunk_x,chunk_z)):
