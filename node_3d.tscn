@@ -1,20 +1,48 @@
 [gd_scene format=3 uid="uid://clhjohlksx2uy"]
 
+[ext_resource type="Script" uid="uid://yb8uwvbaymwq" path="res://player.gd" id="1_a0tk4"]
 [ext_resource type="Script" uid="uid://p8xykcc2osj5" path="res://generator.gd" id="1_a202f"]
-[ext_resource type="MeshLibrary" uid="uid://dckw1v5rdo0xs" path="res://Blocks.meshlib" id="1_noarx"]
+[ext_resource type="Script" uid="uid://pt5767ysh47l" path="res://world_environment.gd" id="1_r3fl7"]
+[ext_resource type="MeshLibrary" uid="uid://dckw1v5rdo0xs" path="res://Blocks.meshlib" id="3_jka67"]
+[ext_resource type="PackedScene" uid="uid://bniyglokals3c" path="res://canvas_layer.tscn" id="5_jka67"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_r3fl7"]
+
+[sub_resource type="Sky" id="Sky_bqubg"]
+sky_material = SubResource("ProceduralSkyMaterial_r3fl7")
+
+[sub_resource type="Environment" id="Environment_4jq5w"]
+background_mode = 2
+sky = SubResource("Sky_bqubg")
+fog_enabled = true
+fog_mode = 1
+fog_density = 1.0
+fog_sky_affect = 0.224
+fog_depth_end = 300.0
 
 [node name="Node3D" type="Node3D" unique_id=1435023888]
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=1128564224]
-transform = Transform3D(1, 0, 0, 0, 0.8577842, 0.51400995, 0, -0.51400995, 0.8577842, 4.0087957, 29.279194, 24.29042)
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1758288909]
+environment = SubResource("Environment_4jq5w")
+script = ExtResource("1_r3fl7")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1806554155]
+transform = Transform3D(0.95791924, 0.21876538, -0.18582915, 0, 0.6474028, 0.762148, 0.2870379, -0.73007625, 0.6201596, 0, 0, 0)
+
+[node name="Player" type="Node3D" parent="." unique_id=1430077588]
+transform = Transform3D(1, 0, 0, 0, 0.66653246, 0.745476, 0, -0.745476, 0.66653246, -25.224655, 32.34352, 0)
+script = ExtResource("1_a0tk4")
+
+[node name="Camera3D" type="Camera3D" parent="Player" unique_id=1128564224]
+far = 200.0
 
 [node name="GridMap" type="GridMap" parent="." unique_id=1565517979]
-mesh_library = ExtResource("1_noarx")
+mesh_library = ExtResource("3_jka67")
 cell_size = Vector3(1, 1, 1)
 metadata/_editor_floor_ = Vector3(0, 0, 0)
 
 [node name="Generator" type="Node" parent="GridMap" unique_id=2060216467]
+unique_name_in_owner = true
 script = ExtResource("1_a202f")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1806554155]
-transform = Transform3D(0.95791924, 0.21876538, -0.18582915, 0, 0.6474028, 0.762148, 0.2870379, -0.73007625, 0.6201596, 0, 0, 0)
+[node name="CanvasLayer" parent="." unique_id=1016598136 instance=ExtResource("5_jka67")]
