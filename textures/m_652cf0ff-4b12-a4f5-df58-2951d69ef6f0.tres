@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dicdgd6av0bnd"]
+
+[ext_resource type="Texture2D" uid="uid://dpenigsqyinbp" path="res://textures/Oak.png" id="1_x448q"]
+
+[resource]
+resource_name = "m_652cf0ff-4b12-a4f5-df58-2951d69ef6f0"
+transparency = 1
+depth_draw_mode = 1
+albedo_texture = ExtResource("1_x448q")

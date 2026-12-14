@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bp6pqqnpx1kk"]
+
+[ext_resource type="Texture2D" uid="uid://c3cahd576gqyr" path="res://textures/Image.png" id="1_fogx7"]
+
+[resource]
+resource_name = "m_0e632910-5fec-1db0-c442-290247b8719f"
+transparency = 1
+albedo_texture = ExtResource("1_fogx7")

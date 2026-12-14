@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bksuod7yubvpe"]
+
+[ext_resource type="Texture2D" uid="uid://d2bjryigjs3o5" path="res://textures/Jungle.png" id="1_wmdml"]
+
+[resource]
+resource_name = "m_1caccbf7-854d-5a9b-bdd0-98d888391c2c"
+transparency = 1
+depth_draw_mode = 1
+albedo_texture = ExtResource("1_wmdml")

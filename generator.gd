@@ -11,6 +11,7 @@ const render_distance: int = 10
 #global vars
 var biome_providers: Array[BiomeProvider]
 var biome_ranges: Array[Array]
+var biome_num_ids = {}
 var temperature = perlin.new()
 var continentalness = perlin.new()
 var erosion = perlin.new()
@@ -62,6 +63,7 @@ func _ready() -> void:
 	var config = ConfigFile.new()
 	config.load("res://pack_default/Biome/meta.cfg")
 	#load biome specific config and create its biomeprovider
+	var biome_counter = 0
 	for section in config.get_sections():
 		#get the config from the file
 		var config_biome = ConfigFile.new()
@@ -74,6 +76,8 @@ func _ready() -> void:
 		biome_providers[-1].load_biome(config_biome)
 		#save where this biome appears
 		biome_ranges.append([config.get_value(section,"Temperature"),config.get_value(section,"Continentalness"),config.get_value(section,"Erosion")])
+		biome_num_ids[biome_counter] = section
+		biome_counter += 1
 
 	#initiate the perlin-seeds for the 3d Noise space which decides where to place which biome
 	temperature.seed_perlin = str(hash("socke") ^ hash(seed))
@@ -109,7 +113,7 @@ func get_biome(noise_value: Vector3 = Vector3(0,0,0)):
 		return {"biome": closest_biome, "noise": {closest_biome: 1.0}}
 	#else figure out what other biomes need to be acounted for for height interpolation
 	#also assinges them a weight
-	var threshhold = min_distance * 1.2
+	var threshhold = min_distance * 1.6
 	var gap = threshhold-min_distance
 	var interpolate_biomes = {}
 	var running_sum = 0.0
@@ -134,7 +138,8 @@ func _process(delta: float) -> void:
 	var player_chunk_z: int = floor(player.position.z/chunksize)
 	#generate debug info for the debug screan [F3]
 	current_noise = Vector3(temperature.get_value(player.position.x,player.position.z),continentalness.get_value(player.position.x,player.position.z),erosion.get_value(player.position.x,player.position.z))
-	current_biome = str(get_biome(current_noise))
+	var current_biome_data = get_biome(current_noise)
+	current_biome = str(biome_num_ids[current_biome_data["biome"]]) + "\n" + str(current_biome_data["noise"])
 	#for all chunks around the player check if they are generated if not queue them for generation
 	for chunk_x in range(player_chunk_x-render_distance,player_chunk_x+render_distance,1):
 		for chunk_z in range(player_chunk_z-render_distance, player_chunk_z+render_distance,1):
