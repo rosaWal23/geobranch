@@ -35,7 +35,7 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("Debug"):
 		debug = !debug
 	if Input.is_action_just_pressed("Screenshot"):
-		get_viewport().get_texture().get_image().save_png("user://screenshot/%s-%s.png" % [Time.get_datetime_string_from_system(),round((Time.get_unix_time_from_system()-floor(Time.get_unix_time_from_system()))*100)])
+		get_viewport().get_texture().get_image().save_png(("user://screenshot/%s-%s.png" % [Time.get_datetime_string_from_system().replace(":","-"),roundi((Time.get_unix_time_from_system()-floor(Time.get_unix_time_from_system()))*100)]))
 	
 	direction = direction.normalized()
 	position += direction*speed*delta
